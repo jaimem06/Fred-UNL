@@ -146,11 +146,11 @@ const Pagina_PlanEmergencia = () => {
                 {plan && (
                     <div style={{ width: '380px', margin: '30px', overflow: 'auto', maxHeight: '750px' }}>
                         <h2 style={{ color: 'black' }}>{plan.titulo}</h2>
-                        <img src={plan.imagen} />
+                        <img src={plan.imagen} alt={plan.titulo} style={{ maxWidth: '100%' }} />
                         <p style={{ color: 'black', textAlign: 'justify', marginBottom: '10%' }}>{plan.resumen}</p>
                         <a href={plan.link} style={styles.link}>Link del Plan de Emergencia</a>                    </div>
                 )}
-                <img src='https://lh3.googleusercontent.com/u/0/drive-viewer/AEYmBYSoi11WvvATFfxN436yTkaVKlWsRQYUpAP9Op_gtkWNi00AtKbpsaX8TA9S0bV_hubTYutOTXBfj0xrJqbgRwDQ19Lwvw=w1920-h979' style={{ width: '440px', height: '90px', borderBottomLeftRadius: '30px', borderBottomRightRadius: '30px' }} />
+                <div style={{ width: '440px', height: '90px', borderBottomLeftRadius: '30px', borderBottomRightRadius: '30px', background: 'linear-gradient(90deg, #0b3c5d, #1e88e5)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, letterSpacing: '2px' }}>FRED-UNL · Plan de Emergencia</div>
 
             </div>
         </div>

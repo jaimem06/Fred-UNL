@@ -1,25 +1,16 @@
-import React, { useEffect, useContext } from 'react';
-import { AuthContext } from '../contexto/authcontext'; // Asegúrate de que la ruta al archivo AuthContext.jsx es correcta
-import {  useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexto/authcontext';
 
 function Pagina_Logout() {
-  const { logout } = useContext(AuthContext);
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const doLogout = async () => {
-      await logout();
-      navigate('/'); // Redirige al usuario a la página de login después de hacer logout
-    };
+    logout().then(() => navigate('/', { replace: true }));
+  }, [logout, navigate]);
 
-    doLogout();
-  }, [logout, history]);
-
-  return (
-    <div>
-      <h1></h1>
-    </div>
-  );
+  return null;
 }
 
 export default Pagina_Logout;

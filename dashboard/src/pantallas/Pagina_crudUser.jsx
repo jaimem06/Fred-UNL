@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
-import { useAuth } from "../contexto/authcontext";
 import { useState, useEffect } from "react";
-import { registerRequest, loginRequest, verifyTokenRequest, logoutRequest, updateUserRequest, readallUserRequest, deleteUserRequest } from "../api/auth";
+import { registerRequest, updateUserRequest, readallUserRequest, deleteUserRequest } from "../api/auth";
 import {
     tablaStyle, filaStyle, celdaStyle, deletebutton, buttonCrearNodo, editbutton,
     celdaButtons, buttonBuscar, inputBuscar
@@ -44,12 +43,13 @@ function Pagina_crudUser() {
             return;
         }
         try {
-            await registerRequest(user);
-            setUsers(prevUsers => [...prevUsers, user]);
+            const { data } = await registerRequest(user);
+            setUsers(prevUsers => [...prevUsers, { ...data.user, dob: user.dob }]);
             setShowForm(false);
             alert('Usuario creado exitosamente!');
         } catch (error) {
-            alert("El correo ya existe ");
+            const data = error.response?.data;
+            alert(Array.isArray(data) ? data[0] : (data?.error || 'No se pudo crear el usuario'));
         }
     }
 
@@ -58,7 +58,7 @@ function Pagina_crudUser() {
     }
     const handleEdit = (index) => {
         const userToEdit = users[index];
-        setUser(userToEdit);
+        setUser({ ...userToEdit, password: '' });
         setShowEditForm(true);
     };
 
@@ -75,12 +75,13 @@ function Pagina_crudUser() {
             const updatedUser = {
                 name: user.name,
                 email: user.email,
-                password: user.password,
                 rol: user.rol,
-                dob: user.dob
+                dob: user.dob,
+                ...(user.password ? { password: user.password } : {})
             };
             await updateUserRequest(user._id, updatedUser);
-
+            const { password, ...sinPassword } = user;
+            setUsers(prevUsers => prevUsers.map(u => (u._id === user._id ? sinPassword : u)));
             setShowEditForm(false);
         } catch (error) {
             console.error(error);
