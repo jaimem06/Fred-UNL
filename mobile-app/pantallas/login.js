@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View, TextInput, TouchableOpacity, TouchableWithoutFeedback, ImageBackground, Alert, Modal } from 'react-native';
+import { Text, View, TextInput, TouchableOpacity, TouchableWithoutFeedback, ImageBackground, Modal, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './styles/styleslogin';
 import { useLoginLogic } from '../components/logic_login';
@@ -13,10 +13,8 @@ const Login = ({ navigation }) => {
     setPassword,
     showPassword,
     setShowPassword,
-    markers,
-    setMarkers,
     handleLogin,
-    registerForPushNotificationsAsync,
+    isLoading,
     toggleShowPassword,
   } = useLoginLogic(navigation);
 
@@ -34,13 +32,17 @@ const Login = ({ navigation }) => {
             setIsRequestingCode(false);
           }}
         >
-          <RequestCodeForm />
+          <RequestCodeForm onClose={() => setIsRequestingCode(false)} />
         </Modal>
         <View style={styles.inputContainer}>
           <MaterialCommunityIcons name="account" size={24} color="#2A364E" style={styles.inputIcon} />
           <TextInput
             style={styles.input}
-            placeholder="Usuario"
+            placeholder="Correo electrónico"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
             onChangeText={(text) => setUsername(text)}
             value={username}
           />
@@ -75,8 +77,11 @@ const Login = ({ navigation }) => {
         </View>
         <TouchableOpacity
           style={styles.button}
-          onPress={handleLogin}>
-          <Text style={styles.buttonText}>Iniciar Sesión</Text>
+          onPress={handleLogin}
+          disabled={isLoading}>
+          {isLoading
+            ? <ActivityIndicator color="white" />
+            : <Text style={styles.buttonText}>Iniciar Sesión</Text>}
         </TouchableOpacity>
 
         {/* Nuevos botones */}

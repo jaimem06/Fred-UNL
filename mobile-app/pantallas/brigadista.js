@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, FlatList } from 'react-native';
-import { Card } from 'react-native-elements';
+import { Card } from '../components/Card';
 import { Dropdown } from 'react-native-element-dropdown';
 import { useNavigation } from '@react-navigation/native';
 import { handleNotificationResponse } from '../components/event_Notification';
@@ -23,7 +23,7 @@ const Brigadista = () => {
   useEffect(() => {
     const fetchBrigadistas = async () => {
       try {
-        const response = await fetch(APILinks.URL_Brigadista + (selectedArea ? `/area/${selectedArea}` : ''));
+        const response = await fetch(APILinks.URL_Brigadista + (selectedArea ? `/area/${encodeURIComponent(selectedArea)}` : ''));
         const data = await response.json();
         setBrigadista(data);
       } catch (error) {

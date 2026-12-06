@@ -3,7 +3,7 @@ import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import APILinks from '../directionsAPI';
 import { styles } from '../pantallas/styles/styles_resetPass';
 
-const RequestCodeForm = () => {
+const RequestCodeForm = ({ onClose }) => {
     const [email, setEmail] = useState('');
     const [token, setToken] = useState('');
     const [password, setPassword] = useState('');
@@ -21,8 +21,12 @@ const RequestCodeForm = () => {
                 email: email,
             }),
         })
-            .then((response) => response.json())
-            .then((data) => {
+            .then(async (response) => ({ ok: response.ok, data: await response.json() }))
+            .then(({ ok, data }) => {
+                if (!ok) {
+                    setMessage(data.error || data.message || 'No se pudo enviar el código.');
+                    return;
+                }
                 setIsResettingPassword(true);
                 setMessage('Se ha enviado un correo electrónico con un codigo de verificación.');
             })
@@ -49,11 +53,7 @@ const RequestCodeForm = () => {
         })
             .then((response) => response.json())
             .then((data) => {
-                if (data.message) {
-                    setMessage(data.message); // Muestra el mensaje de error
-                } else {
-                    setMessage('Tu contraseña ha sido cambiada.'); // Mensaje de éxito
-                }
+                setMessage(data.message || data.error || 'Tu contraseña ha sido cambiada.');
             })
             .catch((error) => {
                 //console.error('Error:', error);
@@ -71,6 +71,8 @@ const RequestCodeForm = () => {
                         <TextInput
                             style={styles.input}
                             placeholder="Ingresa tu correo electrónico"
+                            autoCapitalize="none"
+                            keyboardType="email-address"
                             placeholderTextColor="white"
                             onChangeText={(text) => setEmail(text)}
                             value={email}
@@ -108,6 +110,11 @@ const RequestCodeForm = () => {
                             <Text style={styles.BtnSolicitarText}>Restablecer contraseña</Text>
                         </TouchableOpacity>
                     </>
+                )}
+                {onClose && (
+                    <TouchableOpacity onPress={onClose} style={{ marginTop: 12, alignItems: 'center' }}>
+                        <Text style={{ color: 'white', textDecorationLine: 'underline' }}>Cerrar</Text>
+                    </TouchableOpacity>
                 )}
             </View>
         </View>

@@ -36,19 +36,19 @@ export const Logica_BuscarRoute = (setNodoCercano) => {
     const mapRef = useRef(null);
 
     useEffect(() => {
+        // Muestra primero la copia en caché (si existe) y luego la actualiza desde la API
         const fetchNodos = async () => {
+            const cache = await AsyncStorage.getItem('nodos').catch(() => null);
+            if (cache) setNodos(JSON.parse(cache));
             try {
-                let data = await AsyncStorage.getItem('nodos');
-                if (data !== null) {
-                    setNodos(JSON.parse(data));
-                } else {
-                    data = await fetch(APILinks.URL_ReadNodos);
-                    const jsonData = await data.json();
+                const response = await fetch(APILinks.URL_ReadNodos);
+                const jsonData = await response.json();
+                if (Array.isArray(jsonData)) {
                     setNodos(jsonData);
                     await AsyncStorage.setItem('nodos', JSON.stringify(jsonData));
                 }
             } catch (error) {
-                Alert.alert('Error', `Hubo un error al cargar los nodos: ${error.message}`);
+                if (!cache) Alert.alert('Error', `Hubo un error al cargar los nodos: ${error.message}`);
             }
         };
         fetchNodos();
@@ -70,15 +70,21 @@ export const Logica_BuscarRoute = (setNodoCercano) => {
                     inicio: inicio
                 })
             });
-            const { ruta, totalDistance } = await response.json();
+            const data = await response.json();
+            if (!response.ok || !Array.isArray(data.ruta)) {
+                Alert.alert('No se puede calcular la ruta', data.error || 'Inténtalo de nuevo.');
+                return;
+            }
+            const { ruta } = data;
             setMarkers(ruta);
             const region = calculateRegion(ruta);
-            mapRef.current.animateToRegion(region, 1000);
+            mapRef.current?.animateToRegion(region, 1000);
             setInicio(null);
         } catch (error) {
             Alert.alert('Error', `Hubo un error al buscar la ruta: ${error.message}`);
+        } finally {
+            setIsLoading(false);
         }
-        setIsLoading(false);
     };
 
     const buscarNodoCercano = async () => {

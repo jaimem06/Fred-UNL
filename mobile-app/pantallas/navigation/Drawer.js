@@ -8,7 +8,8 @@ import MenuButtonItem from '../../components/MenuButtonItem';
 import About_App from '../logged_pantallas/about_app';
 import Puntos_Map from '../logged_pantallas/puntos';
 import Buscar_Ruta from '../logged_pantallas/busqueda_ruta';
-import * as SecureStore from 'expo-secure-store';
+import { CommonActions } from '@react-navigation/native';
+import { clearSession } from '../../components/session';
 
 const Drawer = createDrawerNavigator();
 
@@ -39,9 +40,11 @@ export function DrawerNavigation() {
 
 const MenuItems = ({ navigation }) => {
   const handlelogoutPress = async () => {
-    await SecureStore.deleteItemAsync('token');
-    console.log('Sesión cerrada');
-    navigation.navigate('login');
+    await clearSession();
+    // Vuelve a la pantalla de login reiniciando el stack de autenticación
+    navigation.getParent()?.dispatch(
+      CommonActions.reset({ index: 0, routes: [{ name: 'login' }] })
+    );
   }
   return (
 

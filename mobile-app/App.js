@@ -1,10 +1,14 @@
 import React from 'react';
-import Navegation from './Navegation';
+import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Navegation from './Navegation';
 
+// Muestra la alerta de sismo aunque la app esté abierta
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
@@ -12,7 +16,9 @@ Notifications.setNotificationHandler({
 
 export default function App() {
   return (
-    //Funcion de Navegacion
-    <Navegation/>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <StatusBar style="light" />
+      <Navegation />
+    </GestureHandlerRootView>
   );
 }

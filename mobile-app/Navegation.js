@@ -29,13 +29,6 @@ function LoginStack() {
                 options={{ 
                     headerShown: false,
                     gestureEnabled: false, // Deshabilita los gestos de deslizamiento
-                    headerLeft: () => ( // Personaliza el botón de retroceso
-                        <Button
-                            onPress={() => null} // No hace nada cuando se presiona
-                            title="Back"
-                            color="#000"
-                        />
-                    ),
                 }} 
             />
         </Stack.Navigator>
