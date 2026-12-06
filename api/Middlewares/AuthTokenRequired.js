@@ -1,25 +1,41 @@
-//Auntenticación de token encriptado
+// Autenticación por JWT (cabecera "Authorization: Bearer <token>")
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
-const User = mongoose.model("User");
-require('dotenv').config();
+require('../models/user'); // registra el modelo antes de usarlo
+const User = mongoose.model('User');
 
-module.exports = (req, res, next) => {
+async function requireToken(req, res, next) {
     const { authorization } = req.headers;
-
-    //console.log(authorization);
-        if (!authorization) {
-        return res.status(401).json({ error: "Servicio desplegado para la aplicación FRED-UNL --> Usted debe estar conectado, token no proporcionado" });
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Debe estar conectado: token no proporcionado' });
     }
-    const token = authorization.replace("Bearer ", "");
-    jwt.verify(token, process.env.JWT_SECRET, (err, payload) => {
-        if (err) {
-            return res.status(401).json({ error: "Debe estar conectado, token inválido" });
-        }
-        const { _id } = payload;
-        User.findById(_id).then(userData => {
-            req.user = userData;
-            next();
-        })
-    })
+
+    let payload;
+    try {
+        payload = jwt.verify(authorization.slice('Bearer '.length), process.env.JWT_SECRET);
+    } catch {
+        return res.status(401).json({ error: 'Debe estar conectado: token inválido' });
+    }
+
+    const user = await User.findById(payload._id).select('-password -TokenrecuperarCuenta -TokenVencimiento');
+    if (!user) {
+        return res.status(401).json({ error: 'El usuario ya no existe' });
+    }
+    req.user = user;
+    next();
 }
+
+/** Igual que requireToken, pero además exige rol "Administrador" (usuarios del dashboard). */
+function requireAdmin(req, res, next) {
+    requireToken(req, res, (err) => {
+        if (err) return next(err);
+        if (req.user.rol !== 'Administrador') {
+            return res.status(403).json({ error: 'Se requiere rol de Administrador' });
+        }
+        next();
+    }).catch(next);
+}
+
+module.exports = requireToken;
+module.exports.requireToken = requireToken;
+module.exports.requireAdmin = requireAdmin;

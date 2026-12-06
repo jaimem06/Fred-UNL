@@ -1,32 +1,34 @@
-const Nodo = require('../models/nodo'); // Asegúrate de que esta ruta sea correcta
+const { obtenerDatosGrafo } = require('./crear_grafo');
+const { distanciaMetros } = require('./haversine');
 
+const DISTANCIA_MAXIMA_METROS = 50;
+
+/**
+ * Busca el nodo más cercano a `inicio.coords` ([lat, lng]) dentro de 50 m.
+ * Se calcula con Haversine sobre los nodos en memoria (unos cientos), en lugar de `$near`,
+ * porque las coordenadas están guardadas como [lat, lng] y `$near` las interpretaría al revés.
+ */
 const buscarNodoMasCercano = async (inicio) => {
-    try {
-        const coords = inicio.coords;
-        const nodo = await Nodo.findOne({
-            geometry: {
-                $near: {
-                    $geometry: {
-                        type: "Point",
-                        coordinates: coords
-                    },
-                    //Valida que el nodo esté a menos de 50 metros de distancia
-                    $maxDistance: 50
-                }
-            }
-        });
-
-        if (!nodo) {
-            // Devuelve un objeto con un mensaje de error
-            return { error: 'Te encuentras fuera del campus.' };
-        }
-        //console.log('Nodo más cercano:', nodo);
-        return nodo;
-    } catch (error) {
-        console.error(error);
-        // En caso de ocurrir un error inesperado
-        return { error: 'Ocurrió un error al buscar el nodo más cercano' };
+    const coords = inicio && inicio.coords;
+    if (!Array.isArray(coords) || coords.length !== 2 || !coords.every(Number.isFinite)) {
+        return { error: 'Coordenadas inválidas, se espera [latitud, longitud].' };
     }
+
+    const { nodos } = await obtenerDatosGrafo();
+    let masCercano = null;
+    let menorDistancia = Infinity;
+    for (const nodo of nodos) {
+        const d = distanciaMetros(coords, nodo.geometry.coordinates);
+        if (d < menorDistancia) {
+            menorDistancia = d;
+            masCercano = nodo;
+        }
+    }
+
+    if (!masCercano || menorDistancia > DISTANCIA_MAXIMA_METROS) {
+        return { error: 'Te encuentras fuera del campus.' };
+    }
+    return masCercano;
 };
 
 module.exports = buscarNodoMasCercano;

@@ -3,53 +3,50 @@ const router = express.Router();
 const { rutaMasCorta } = require('../utils/calcular_ruta.js');
 const buscarNodoMasCercano = require('../utils/nodo_cercano.js');
 const buscarNodoPDEMasCercano = require('../utils/nodoPDE.js');
-const Nodo = require('../models/nodo');
+const { obtenerDatosGrafo } = require('../utils/crear_grafo.js');
 
-router.use(express.json());
-
+/**
+ * POST /camino_minimo
+ * body.inicio: { coords: [lat, lng] }  (GPS del usuario)  ó  "Nombre del nodo"
+ * body.fin (opcional): nombre del nodo destino; por defecto, el Punto de Encuentro más cercano.
+ */
 router.post('/camino_minimo', async (req, res) => {
-    let inicio = req.body.inicio;
-    let fin = req.body.fin;
+    let { inicio, fin } = req.body || {};
 
     if (!inicio) {
-        return res.status(400).send('Debes proporcionar un nodo de inicio');
+        return res.status(400).json({ error: 'Debes proporcionar un nodo de inicio' });
     }
 
-    try {
-        if (inicio.coords && Array.isArray(inicio.coords) && inicio.coords.length === 2) {
-            const nodoInicio = await buscarNodoMasCercano(inicio);
-            if (nodoInicio.error) {
-                // Si hay un error, envía el error en la respuesta
-                return res.status(400).json({ error: nodoInicio.error });
-            }
-            inicio = nodoInicio.properties.nombre; // Usa el nombre del nodo de inicio
-        } else if (typeof inicio === 'string') {
-            // Comprueba si el nodo de inicio existe en la base de datos
-            const nodoInicio = await Nodo.findOne({ 'properties.nombre': inicio });
-            if (!nodoInicio) {
-                return res.status(404).send('El nodo de inicio no se encontró en la base de datos');
-            }
-        } else {
-            return res.status(400).send('El nodo de inicio debe ser un objeto con la propiedad coords o un string');
-        }
+    const { porNombre } = await obtenerDatosGrafo();
 
-        // Si no se proporcionó un nodo final, usa el nodo PDE más cercano
+    if (Array.isArray(inicio.coords)) {
+        const nodoInicio = await buscarNodoMasCercano(inicio);
+        if (nodoInicio.error) {
+            return res.status(400).json({ error: nodoInicio.error });
+        }
+        inicio = nodoInicio.properties.nombre;
+    } else if (typeof inicio === 'string') {
+        if (!porNombre[inicio]) {
+            return res.status(404).json({ error: 'El nodo de inicio no se encontró en la base de datos' });
+        }
+    } else {
+        return res.status(400).json({ error: 'El nodo de inicio debe ser un objeto con la propiedad coords o un string' });
+    }
+
+    if (!fin) {
+        fin = await buscarNodoPDEMasCercano(inicio);
         if (!fin) {
-            fin = await buscarNodoPDEMasCercano(inicio);
+            return res.status(404).json({ error: 'No hay un punto de encuentro alcanzable desde el inicio' });
         }
-
-        const nodoFinal = await Nodo.findOne({ 'properties.nombre': fin });
-
-        if (!nodoFinal) {
-            return res.status(404).send('El nodo final no se encontró en la base de datos');
-        }
-
-        const ruta = await rutaMasCorta(inicio, nodoFinal.properties.nombre);
-        res.json(ruta);
-    } catch (error) {
-        console.error('Error al calcular la ruta más corta:', error);
-        res.status(500).send('Error al calcular la ruta más corta');
+    } else if (!porNombre[fin]) {
+        return res.status(404).json({ error: 'El nodo final no se encontró en la base de datos' });
     }
+
+    const ruta = await rutaMasCorta(inicio, fin);
+    if (!ruta) {
+        return res.status(404).json({ error: 'No existe un camino entre el inicio y el destino' });
+    }
+    res.json(ruta);
 });
 
 module.exports = router;

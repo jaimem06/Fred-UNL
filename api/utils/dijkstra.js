@@ -1,58 +1,63 @@
 const ColaPrioridad = require('./colaprioridad.js');
 
-function dijkstra(graph, startNode, endNode) {                               // 1
-    let distances = {};                                                      // 1
-    let previous = {};                                                       // 1
-    let visited = {};                                                        // 1
-    let queue = new ColaPrioridad((a, b) => distances[a] - distances[b]);    // 1
-
-    if (!graph[startNode]) {                                                 // 1                                 
-        throw new Error('El nodo de inicio no existe en el grafo');          // = 6
+/**
+ * Dijkstra sobre un grafo { nodo: { vecino: distancia } }.
+ * Devuelve las distancias mínimas desde `startNode` a todos los nodos y el predecesor de cada uno.
+ * Complejidad: O((V + E) log V) con la cola de prioridad (min-heap).
+ */
+function dijkstraDesde(graph, startNode) {
+    if (!graph[startNode]) {
+        throw new Error(`El nodo de inicio "${startNode}" no existe en el grafo`);
     }
 
-    for (let node in graph) {                                                // n + 1
-        distances[node] = Infinity;                                          // n 
-        previous[node] = null;                                               // n
-    }                                                                        // = 3n + 1
+    const distances = {};
+    const previous = {};
+    for (const node in graph) {
+        distances[node] = Infinity;
+        previous[node] = null;
+    }
+    distances[startNode] = 0;
 
-    distances[startNode] = 0;                                                // 1  
-    queue.push(startNode);                                                   // 1
-                                                                             // = 2
-    console.log('Nodo de inicio:', startNode);
+    // En la cola guardamos [nodo, distancia] para no depender de `distances` mutables.
+    const queue = new ColaPrioridad((a, b) => a[1] < b[1]);
+    queue.push([startNode, 0]);
+    const visited = new Set();
 
-    while (!queue.isEmpty()) {                                               // n
-        let currentNode = queue.pop();                                       // n                                 
-        visited[currentNode] = true;                                         // n
-                                                                             // = 3n
-        //console.log('Nodo actual:', currentNode);
+    while (!queue.isEmpty()) {
+        const [currentNode] = queue.pop();
+        if (visited.has(currentNode)) continue;
+        visited.add(currentNode);
 
-        for (let neighbor in graph[currentNode]) {                                     // n * n + 1
-            let newDistance = distances[currentNode] + graph[currentNode][neighbor];   // n * n 
-            if (newDistance < distances[neighbor]) {                                   // n * n
-                distances[neighbor] = newDistance;                                     // n * n
-                previous[neighbor] = currentNode;                                      // n * n
-                queue.push(neighbor);                                                  // n * n  
-                //console.log(`Actualizando distancia del vecino ${neighbor} a ${newDistance}`);
-                }                                                                      
-                                                                                       // = 6n^2 + 1
+        for (const neighbor in graph[currentNode]) {
+            const newDistance = distances[currentNode] + graph[currentNode][neighbor];
+            if (newDistance < distances[neighbor]) {
+                distances[neighbor] = newDistance;
+                previous[neighbor] = currentNode;
+                queue.push([neighbor, newDistance]);
+            }
         }
     }
 
-    let path = [endNode];                                                   // 1
-    let currentNode = endNode;                                              // 1
-    while (previous[currentNode] != null) {                                 // n     
-        currentNode = previous[currentNode];                                // n
-        path.unshift(currentNode);                                          // n                       
-    }                                                                       // = 3n + 2
+    return { distances, previous };
+}
 
-    console.log('Ruta encontrada:', path);
+/** Reconstruye el camino hasta `endNode` a partir de los predecesores. */
+function reconstruirCamino(previous, startNode, endNode) {
+    const path = [endNode];
+    let current = endNode;
+    while (previous[current] != null) {
+        current = previous[current];
+        path.unshift(current);
+    }
+    return path[0] === startNode ? path : null; // null si no hay camino
+}
 
-    return path;                                                            // 1
+/** Camino más corto entre dos nodos (lista de nombres) o null si no son alcanzables. */
+function dijkstra(graph, startNode, endNode) {
+    const { previous } = dijkstraDesde(graph, startNode);
+    return reconstruirCamino(previous, startNode, endNode);
 }
 
 module.exports = dijkstra;
-
-// T(n) = 6 +  3n + 1 + 2 + 3n + 6n^2 + 1 + 3n + 2
-// T(n) = 12 + 9n + 6n^2
-// Funcion T(n) = 6n^2 + 9n + 12
-// T(n) = O(n^2)
+module.exports.dijkstraDesde = dijkstraDesde;
+module.exports.reconstruirCamino = reconstruirCamino;

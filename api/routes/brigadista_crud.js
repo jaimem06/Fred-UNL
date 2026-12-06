@@ -1,9 +1,10 @@
 const express = require('express');
 const Brigadista = require('../models/brigadista');
 const router = express.Router();
+const { requireAdmin } = require('../Middlewares/AuthTokenRequired');
 
 // Crear un nuevo brigadista
-router.post('/register', (req, res) => {
+router.post('/register', requireAdmin, (req, res) => {
     const brigadista = new Brigadista(req.body);
     brigadista.save()
         .then(() => res.status(201).send(brigadista))
@@ -31,14 +32,14 @@ router.get('/read_brigadista/area/:area', (req, res) => {
 });
 
 // Actualizar un brigadista por ID
-router.put('/update/:id', (req, res) => {
+router.put('/update/:id', requireAdmin, (req, res) => {
     Brigadista.findByIdAndUpdate(req.params.id, req.body, { new: true })
         .then(brigadista => brigadista ? res.send(brigadista) : res.sendStatus(404))
         .catch(error => res.status(500).send(error));
 });
 
 // Eliminar un brigadista por ID
-router.delete('/delete/:id', (req, res) => {
+router.delete('/delete/:id', requireAdmin, (req, res) => {
     Brigadista.findByIdAndDelete(req.params.id)
         .then(brigadista => brigadista ? res.send(brigadista) : res.sendStatus(404))
         .catch(error => res.status(500).send(error));
