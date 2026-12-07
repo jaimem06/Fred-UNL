@@ -4,7 +4,7 @@ import ProtectedRoute from '../ProtectedRouther';
 import Pagina_inicio from '../pantallas/Barra_Lateral';
 import PaginaLogin from '../pantallas/Pagina_login';
 import React from "react";
-import Pagina_Logout from '../pantallas/pagina_logout';
+import Pagina_Logout from '../pantallas/Pagina_Logout';
 
 export function routes() {
 

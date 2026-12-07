@@ -17,7 +17,7 @@ export const searchNodoRequest = query => axios.get(`/nodos/buscar_nodos/${query
 export const updateNodoRequest = (id, nodo) => axios.put(`/nodos/update_nodo/${id}`, nodo);
 export const connectNodoRequest = (nombreNodoA, nombreNodoB) => axios.post(`/nodos/create_conexion`, { nombreNodoA, nombreNodoB });
 // Simular SISMO
-export const simularSismoRequest = () => axios.post(`/simular_sismo`);
+export const simularSismoRequest = magnitud => axios.post(`/simular_sismo`, { magnitud });
 //Enviar notificaciones
 export const enviarNotificacionRequest = () => axios.post(`/enviar_notificacion`);
 

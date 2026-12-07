@@ -4,7 +4,7 @@ import { Sidebar } from '../componentes/Sidebar';
 import { ThemeProvider } from 'styled-components';
 import { Light, Dark } from '../styles/Themes';
 import styled from 'styled-components';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Pagina_CrudNodo from './Pagina_crudNodos';
 import Pagina_crudUser from './Pagina_crudUser';
@@ -30,6 +30,7 @@ function Pagina_inicio() {
             <Route path='/conexionnodo' element={<ConexionNodos />} />
             <Route path='/planemergencia' element={<Pagina_PlanEmergencia />} />
             <Route path='/brigadista' element={<Pagina_crudBrigadista />} />
+            <Route path='*' element={<Navigate to='/fred/home' replace />} />
           </Routes>
         </Container>
       </ThemeProvider>

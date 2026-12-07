@@ -1,40 +1,59 @@
-const nodoSchema = require('../models/nodo.js');
+const Nodo = require('../models/nodo.js');
 
-let grafo;
+// Caché en memoria del grafo del campus. Se invalida cada vez que el CRUD de nodos
+// modifica la colección, así las rutas reflejan los cambios sin reiniciar la API.
+let cache = null;
+let construyendo = null;
+let version = 0; // evita guardar en caché un grafo construido antes de una invalidación
 
-async function obtenerGrafo() {
-    // Si el grafo ya ha sido creado, devuélvelo
-    if (grafo) {
-        console.log('El grafo ya ha sido creado');
-        return grafo;
-    }
+async function construir() {
+    const nodos = await Nodo.find().lean();
+    const grafo = {};
+    const porNombre = {};
 
-    // Si no, crea el grafo
-    const nodos = await nodoSchema.find();
-    grafo = {};
-
-    // Crea un mapa de nodos para buscar mas rapido por nombre
-    const mapaNodos = {};
     for (const nodo of nodos) {
-        mapaNodos[nodo.properties.nombre] = nodo;
+        porNombre[nodo.properties.nombre] = nodo;
+        grafo[nodo.properties.nombre] = {};
     }
 
     for (const nodo of nodos) {
-        const nombreNodo = nodo.properties.nombre;
-        grafo[nombreNodo] = {};
-
-        if (Array.isArray(nodo.properties.conexiones)) {
-            for (const conexion of nodo.properties.conexiones) {
-                /* Busca el nodo conectado en el mapa en lugar de hacer una consulta a la base
-                de datos esto es mas rapido y evita hacer muchas consultas a la base de datos */
-                const nodoConectado = mapaNodos[conexion.nodo];
-                grafo[nombreNodo][nodoConectado.properties.nombre] = conexion.distancia;
+        for (const conexion of nodo.properties.conexiones || []) {
+            if (!porNombre[conexion.nodo]) {
+                console.warn(`Conexión huérfana: "${nodo.properties.nombre}" -> "${conexion.nodo}"`);
+                continue;
             }
-        } else {
-            console.error('nodo.properties.conexiones no es un array');
+            grafo[nodo.properties.nombre][conexion.nodo] = conexion.distancia;
         }
     }
-    return grafo;
+
+    return { grafo, nodos, porNombre };
 }
 
-exports.obtenerGrafo = obtenerGrafo;
+/** Devuelve { grafo, nodos, porNombre }, construyéndolo si hace falta. */
+async function obtenerDatosGrafo() {
+    if (cache) return cache;
+    if (!construyendo) {
+        const versionInicial = version;
+        construyendo = construir()
+            .then((datos) => {
+                if (versionInicial === version) cache = datos;
+                return datos;
+            })
+            .finally(() => {
+                construyendo = null;
+            });
+    }
+    return construyendo;
+}
+
+async function obtenerGrafo() {
+    return (await obtenerDatosGrafo()).grafo;
+}
+
+function invalidarGrafo() {
+    version += 1;
+    cache = null;
+    construyendo = null;
+}
+
+module.exports = { obtenerGrafo, obtenerDatosGrafo, invalidarGrafo };

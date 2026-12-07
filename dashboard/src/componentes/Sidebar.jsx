@@ -10,13 +10,28 @@ import {
   AiOutlineDeploymentUnit,
   AiOutlineTeam
 } from "react-icons/ai";
-import { MdOutlineAnalytics, MdLogout } from "react-icons/md";
+import { MdLogout, MdOutlineSensors } from "react-icons/md";
 import { NavLink } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { ThemeContext } from "../App";
+import { simularSismoRequest } from "../api/auth";
 export function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const ModSidebaropen = () => {
     setSidebarOpen(!sidebarOpen);
+  };
+  const [enviando, setEnviando] = useState(false);
+  const simularSismo = async () => {
+    const entrada = window.prompt("Magnitud del sismo a simular (se enviará una alerta push a todos los dispositivos):", "6.5");
+    if (entrada === null) return;
+    setEnviando(true);
+    try {
+      const { data } = await simularSismoRequest(Number(entrada));
+      alert(`${data.message}. Dispositivos notificados: ${data.enviados}/${data.dispositivos}`);
+    } catch (error) {
+      alert(error.response?.data?.message || error.response?.data?.error || "No se pudo simular el sismo");
+    } finally {
+      setEnviando(false);
+    }
   };
   const { setTheme, theme } = useContext(ThemeContext);
   const CambiarTheme = () => {
@@ -46,6 +61,18 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
         </div>
       ))}
       <Divider />
+      <div className="LinkContainer">
+        <button
+          type="button"
+          className="Links SismoButton"
+          onClick={simularSismo}
+          disabled={enviando}
+          title="Envía la alerta de sismo a todos los dispositivos registrados"
+        >
+          <div className="Linkicon"><MdOutlineSensors /></div>
+          {sidebarOpen && <span>{enviando ? "Enviando alerta..." : "Simular sismo"}</span>}
+        </button>
+      </div>
       {secondarylinksArray.map(({ icon, label, to }) => (
         <div className="LinkContainer" key={label}>
           <NavLink
@@ -181,6 +208,21 @@ const Container = styled.div`
     padding: 0 15%;
     :hover {
       background: ${(props) => props.theme.bg3};
+    }
+    .SismoButton {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+      .Linkicon svg {
+        color: #e53935;
+      }
+      &:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
     }
     .Links {
       display: flex;

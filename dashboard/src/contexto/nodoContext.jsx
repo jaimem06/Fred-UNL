@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     createNodoRequest,
     readallNodoRequest,
@@ -28,14 +28,19 @@ export const useNodos = () => {
 
     const [nodos, setNodos] = useState([]);
 
-    useEffect(() => {
-        const fetchNodos = async () => {
+    const loadNodos = useCallback(async () => {
+        try {
             const response = await readallNodoRequest();
             setNodos(response.data);
-        };
-
-        fetchNodos();
+        } catch (error) {
+            console.error(error);
+            setErrorMessage('No se pudieron cargar los nodos');
+        }
     }, []);
+
+    useEffect(() => {
+        loadNodos();
+    }, [loadNodos]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -164,7 +169,7 @@ export const useNodos = () => {
             };
             await updateNodoRequest(nodo._id, updatedNodo);
             // Actualiza el estado de los nodos después de actualizar el nodo
-            loadNodos();
+            await loadNodos();
             setShowEditForm(false);
         } catch (error) {
             console.error(error);

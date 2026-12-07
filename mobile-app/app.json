@@ -1,35 +1,51 @@
 {
   "expo": {
     "name": "FRED-UNL",
-    "slug": "app-fred-unl",
-    "version": "1.0.0",
+    "slug": "fred-unl",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fredunl.appfredunl"
+      "bundleIdentifier": "com.fredunl.appfredunl",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.fredunl.appfredunl",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.fredunl.appfredunl"
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
     },
-    "extra": {
-      "eas": {
-        "projectId": "fad2baea-13c8-41ad-9367-5c9b7a60afc1"
-      }
-    },
-    "owner": "fred-unl"
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FRED-UNL usa tu ubicación para calcular la ruta de evacuación más cercana dentro del campus."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#e53935"
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-status-bar"
+    ]
   }
 }

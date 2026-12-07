@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../Middlewares/AuthTokenRequired');
 const PlanEmergencia = require('../models/plan_emergencia'); // Asegúrate de que la ruta al modelo es correcta
 
 // Crear un nuevo plan de emergencia
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
     const nuevoPlan = new PlanEmergencia(req.body);
     try {
         const plan = await nuevoPlan.save();
@@ -29,7 +30,7 @@ router.get('/read_plan/:id', getPlanEmergencia, (req, res) => {
 });
 
 // Actualizar un plan de emergencia
-router.put('/update_plan/:id', getPlanEmergencia, async (req, res) => {
+router.put('/update_plan/:id', requireAdmin, getPlanEmergencia, async (req, res) => {
     if (req.body.titulo != null) {
         res.plan.titulo = req.body.titulo;
     }
@@ -51,7 +52,7 @@ router.put('/update_plan/:id', getPlanEmergencia, async (req, res) => {
 });
 
 // Eliminar un plan de emergencia
-router.delete('/delete_plan/:id', getPlanEmergencia, async (req, res) => {
+router.delete('/delete_plan/:id', requireAdmin, getPlanEmergencia, async (req, res) => {
     try {
         const { id } = req.params;
         await PlanEmergencia.findByIdAndDelete(id);

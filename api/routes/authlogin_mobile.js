@@ -1,40 +1,25 @@
 const express = require('express');
-
 const router = express.Router();
 const mongoose = require('mongoose');
-const User = mongoose.model("User");
+const User = mongoose.model('User');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
-//Evaluar inicio de Sesion para la app mobile
+// Inicio de sesión de la app móvil
 router.post('/login_mobile', async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
     if (!email || !password) {
-        return res.status(422).json({ error: "Añadir correo electrónico o contraseña" });
-    }
-    const savedUser = await User.findOne({ email: email })
-
-    if (!savedUser) {
-        return res.status(422).json({ error: "Credenciales no válidas" });
+        return res.status(422).json({ error: 'Añadir correo electrónico o contraseña' });
     }
 
-    try {
-        bcrypt.compare(password, savedUser.password, (err, result) => {
-            if (result) {
-                console.log("Contraseña correcta");
-                const token = jwt.sign({ _id: savedUser._id }, process.env.JWT_SECRET);
-                // Devolver el token, id y rol
-                res.send({ token, _id: savedUser._id, rol: savedUser.rol });
-            }
-            else {
-                console.log('La contraseña no coincide');
-                return res.status(422).json({ error: "Credenciales no válidas" });
-            }
-        })
+    const savedUser = await User.findOne({ email });
+    const valido = savedUser && await bcrypt.compare(password, savedUser.password);
+    if (!valido) {
+        return res.status(422).json({ error: 'Credenciales no válidas' });
     }
-    catch (err) {
-        console.log(err);
-    }
-})
+
+    const token = jwt.sign({ _id: savedUser._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    res.json({ token, _id: savedUser._id, rol: savedUser.rol });
+});
 
 module.exports = router;

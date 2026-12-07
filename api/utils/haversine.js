@@ -1,33 +1,28 @@
-const Nodo = require('../models/nodo');
-// Radio de la Tierra en kilómetros
-const R = 6378.1;
-// Función para convertir grados a radianes
+// Radio medio de la Tierra en kilómetros
+const R = 6371;
+
 function aRadianes(grados) {
     return grados * (Math.PI / 180);
 }
-async function Haversine (nodoA, nodoB) {
-    // Coordenadas correctamente primero como latitud y luego como longitud
-    const latitudA = aRadianes(nodoA.geometry.coordinates[0]);                      // 1
-    const longitudA = aRadianes(nodoA.geometry.coordinates[1]);                     // 1
-    const latitudB = aRadianes(nodoB.geometry.coordinates[0]);                      // 1    
-    const longitudB = aRadianes(nodoB.geometry.coordinates[1]);                     // 1
-    const diferenciaLatitud = latitudB - latitudA;                                  // 1
-    const diferenciaLongitud = longitudB - longitudA;                               // 1
 
-    const a = Math.sin(diferenciaLatitud / 2) * Math.sin(diferenciaLatitud / 2) +   // 1    
-              Math.cos(latitudA) * Math.cos(latitudB) *
-              Math.sin(diferenciaLongitud / 2) * Math.sin(diferenciaLongitud / 2);  // 1
+/**
+ * Distancia en metros (2 decimales) entre dos puntos [lat, lng].
+ * NOTA: en este proyecto `geometry.coordinates` guarda [latitud, longitud]
+ * (no el orden [lng, lat] del estándar GeoJSON); dashboard y app usan la misma convención.
+ */
+function distanciaMetros([latA, lngA], [latB, lngB]) {
+    const dLat = aRadianes(latB - latA);
+    const dLng = aRadianes(lngB - lngA);
+    const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(aRadianes(latA)) * Math.cos(aRadianes(latB)) * Math.sin(dLng / 2) ** 2;
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return parseFloat((R * c * 1000).toFixed(2));
+}
 
-    // Convertir la distancia a metros y redondear a dos decimales
-    const distanciaRedondeada = parseFloat((R * c * 1000).toFixed(2));              // 1           
+/** Distancia en metros entre dos nodos (documentos con geometry.coordinates). Complejidad O(1). */
+function Haversine(nodoA, nodoB) {
+    return distanciaMetros(nodoA.geometry.coordinates, nodoB.geometry.coordinates);
+}
 
-    return distanciaRedondeada;
-}                                                                                // T(n) = 9
-module.exports = Haversine ;
-// T(n) = 9
-// T(n) = O(1)
-/* La complejidad de la función Haversine es constante,
-ya que no depende de ninguna variable de entrada. */
-
-// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9// T(n) = 9
+module.exports = Haversine;
+module.exports.distanciaMetros = distanciaMetros;

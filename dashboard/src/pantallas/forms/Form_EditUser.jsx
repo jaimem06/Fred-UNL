@@ -22,7 +22,7 @@ const Form_EditUser = ({ user, handleChange, handleSubmit, handleCancel }) => {
             <input style={inputStyle} type="email" name="email" value={user ? user.email : ''} onChange={handleChange} placeholder="Email" required />
 
             <label style={titulosStyle}>Password:</label>
-            <input style={inputStyle} type="password" name="password" onChange={handleChange} placeholder="Password" required />
+            <input style={inputStyle} type="password" name="password" value={user?.password || ''} onChange={handleChange} placeholder="Dejar vacío para no cambiarla" autoComplete="new-password" />
 
             <label style={titulosStyle}>Rol:</label>
             <select style={inputStyle} name="rol" value={user ? user.rol : ''} onChange={handleChange} required>
