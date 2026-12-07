@@ -17,9 +17,9 @@ Sistema para la **gestión de emergencias sísmicas en el campus de la Universid
 
 | Componente | Enlace |
 |---|---|
-| Panel de administración | `https://<tu-dashboard>.vercel.app`: usa el botón **"Entrar con cuenta demo"** |
-| API | `https://<tu-api>.onrender.com/health` |
-| App Android (APK) | [Descargar desde Releases](https://github.com/jaimem06/Fred-UNL/releases/latest) |
+| Panel de administración | **https://fred-unl.vercel.app**: usa el botón **"Entrar con cuenta demo"** (admin@fredunl.demo / FredDemo2026) |
+| API | https://fred-unl-api.onrender.com/health |
+| App Android (APK) | Próximamente en [Releases](https://github.com/jaimem06/Fred-UNL/releases) |
 
 > La API corre en el plan gratuito de Render: si estuvo inactiva, la primera petición tarda ~50 s en despertar.
 
